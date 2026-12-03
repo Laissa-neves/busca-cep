@@ -36,6 +36,16 @@
   }
 }
 
+.postal-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-accent) 0 14px,
+    var(--color-surface) 14px 22px,
+    #c9a23a 22px 36px,
+    var(--color-surface) 36px 44px
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
