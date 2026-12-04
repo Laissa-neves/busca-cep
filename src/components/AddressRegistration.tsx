@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useCepQuery } from '../hooks/useCepQuery'
 import { useOnlineStatus } from '../hooks/useOnlineStatus'
@@ -25,6 +25,10 @@ const EMPTY_FORM = {
   state: '' as Uf,
 }
 
+type AutoField = 'street' | 'neighborhood' | 'city' | 'state'
+const AUTO_FIELDS: AutoField[] = ['street', 'neighborhood', 'city', 'state']
+const NOTHING_FILLED: Record<AutoField, string> = { street: '', neighborhood: '', city: '', state: '' }
+
 function isUf(value: string): value is Uf {
   return (UFS as readonly string[]).includes(value)
 }
@@ -38,6 +42,7 @@ export function AddressRegistration() {
     handleSubmit,
     control,
     setValue,
+    getValues,
     setFocus,
     reset,
     formState: { errors },
@@ -52,16 +57,36 @@ export function AddressRegistration() {
   const online = useOnlineStatus()
   const found = lookup.data
 
-  // Preenche o que a API devolveu e leva o foco ao primeiro campo que falta.
+  // o que a consulta preencheu; serve para saber o que a pessoa já mudou à mão
+  const autoFilled = useRef(NOTHING_FILLED)
+
+  // CEP mudou: sai o que veio da consulta anterior e ficou como estava. O que foi editado fica.
+  useEffect(() => {
+    for (const name of AUTO_FIELDS) {
+      const previous = autoFilled.current[name]
+      if (previous && getValues(name) === previous) setValue(name, name === 'state' ? ('' as Uf) : '')
+    }
+    autoFilled.current = NOTHING_FILLED
+  }, [typedCep, getValues, setValue])
+
+  // Preenche o que a API devolveu sem apagar o que a pessoa digitou, e leva o foco ao primeiro
+  // campo que falta.
   useEffect(() => {
     if (!found) return
+    const values: Record<AutoField, string> = {
+      street: found.street,
+      neighborhood: found.neighborhood,
+      city: found.city,
+      state: isUf(found.state) ? found.state : '',
+    }
     const filled = { shouldValidate: true, shouldDirty: true }
-    setValue('street', found.street, found.street ? filled : undefined)
-    setValue('neighborhood', found.neighborhood, found.neighborhood ? filled : undefined)
-    setValue('city', found.city, filled)
-    if (isUf(found.state)) setValue('state', found.state, filled)
-    setFocus(found.street ? 'number' : 'street')
-  }, [found, setValue, setFocus])
+    for (const name of AUTO_FIELDS) {
+      if (!values[name] || getValues(name) !== '') continue
+      setValue(name, name === 'state' ? (values[name] as Uf) : values[name], filled)
+    }
+    autoFilled.current = values
+    setFocus(getValues('street') ? 'number' : 'street')
+  }, [found, getValues, setValue, setFocus])
 
   function onSubmit(values: AddressFormValues) {
     add(values)
@@ -99,7 +124,6 @@ export function AddressRegistration() {
           placeholder="00000-000"
           inputMode="numeric"
           autoComplete="postal-code"
-          maxLength={9}
           className="sm:col-span-6"
           inputClassName="font-mono tracking-wider sm:max-w-56"
           error={errors.cep?.message}

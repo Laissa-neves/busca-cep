@@ -56,6 +56,39 @@ describe('cadastro de endereço', () => {
     expect(field('Logradouro')).toBeEnabled()
   })
 
+  it('limpa o endereço preenchido quando o CEP muda para um que não existe', async () => {
+    const { user } = renderWithQuery(<AddressRegistration />)
+
+    await user.type(field('CEP'), '01310100')
+    await waitFor(() => expect(field('Logradouro')).toHaveValue('Avenida Paulista'))
+
+    await user.clear(field('CEP'))
+    await user.type(field('CEP'), '99999999')
+    await waitFor(() =>
+      expect(screen.getByTestId('cep-status')).toHaveTextContent('CEP não encontrado'),
+    )
+    expect(field('Logradouro')).toHaveValue('')
+    expect(field('Bairro')).toHaveValue('')
+    expect(field('Cidade')).toHaveValue('')
+    expect(field('UF')).toHaveValue('')
+  })
+
+  it('não apaga o que a pessoa corrigiu à mão ao redigitar o CEP', async () => {
+    const { user } = renderWithQuery(<AddressRegistration />)
+
+    await user.type(field('CEP'), '01310100')
+    await waitFor(() => expect(field('Logradouro')).toHaveValue('Avenida Paulista'))
+    await user.clear(field('Logradouro'))
+    await user.type(field('Logradouro'), 'Av. Paulista, bloco B')
+
+    await user.type(field('CEP'), '{Backspace}')
+    expect(field('Bairro')).toHaveValue('')
+    await user.type(field('CEP'), '0')
+
+    await waitFor(() => expect(field('Bairro')).toHaveValue('Bela Vista'))
+    expect(field('Logradouro')).toHaveValue('Av. Paulista, bloco B')
+  })
+
   it('mostra os erros de validação ligados aos campos e não salva', async () => {
     const { user } = renderWithQuery(<AddressRegistration />)
 
