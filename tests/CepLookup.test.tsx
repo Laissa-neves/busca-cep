@@ -37,6 +37,30 @@ describe('consulta por CEP', () => {
     expect(cepInput()).toHaveValue('01001-000')
   })
 
+  it('aceita CEP colado com ponto e hífen', async () => {
+    const { user } = renderApp()
+
+    await user.click(cepInput())
+    await user.paste('01.001-000')
+    expect(cepInput()).toHaveValue('01001-000')
+
+    await user.click(screen.getByRole('button', { name: 'Consultar' }))
+    expect(await screen.findByText('Praça da Sé')).toBeInTheDocument()
+  })
+
+  it('consulta de novo ao reenviar o mesmo CEP depois de uma falha', async () => {
+    server.use(viaCepDown, brasilApiDown)
+    const { user } = renderApp()
+
+    await search(user, '01001000')
+    expect(await screen.findByText('Não foi possível consultar agora')).toBeInTheDocument()
+
+    server.resetHandlers()
+    await user.click(screen.getByRole('button', { name: 'Consultar' }))
+    expect(await screen.findByText('Praça da Sé')).toBeInTheDocument()
+    expect(screen.queryByText('Não foi possível consultar agora')).not.toBeInTheDocument()
+  })
+
   it('valida o campo vazio e o CEP incompleto, com o erro ligado ao campo', async () => {
     const { user } = renderApp()
 

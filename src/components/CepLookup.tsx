@@ -70,7 +70,12 @@ export function CepLookup({
     <div>
       <form
         noValidate
-        onSubmit={handleSubmit((values) => onSearch(onlyDigits(values.cep)))}
+        onSubmit={handleSubmit((values) => {
+          const typed = onlyDigits(values.cep)
+          // mesmo CEP não muda a chave da consulta; depois de um erro, é preciso pedir de novo
+          if (typed === cep && query.isError) void query.refetch()
+          onSearch(typed)
+        })}
         className="flex flex-col gap-3 sm:flex-row sm:items-start"
       >
         <TextField
@@ -78,7 +83,6 @@ export function CepLookup({
           placeholder="00000-000"
           inputMode="numeric"
           autoComplete="postal-code"
-          maxLength={9}
           className="sm:w-56"
           inputClassName="font-mono text-lg tracking-wider"
           error={errors.cep?.message}
@@ -93,7 +97,7 @@ export function CepLookup({
         </Button>
       </form>
 
-      <div className="mt-6" aria-live="polite" aria-busy={loading}>
+      <div className="mt-6" aria-live="polite">
         {loading && <LoadingPanel label={`Consultando o CEP ${formatCep(cep ?? '')}...`} />}
 
         {data && (

@@ -47,7 +47,11 @@ export function AddressSearch({ onSelectCep, isFavorite, onToggleFavorite }: Add
     <div>
       <form
         noValidate
-        onSubmit={handleSubmit((values) => setParams(values))}
+        onSubmit={handleSubmit((values) => {
+          const same = params !== null && JSON.stringify(values) === JSON.stringify(params)
+          if (same && query.isError) void query.refetch()
+          setParams(values)
+        })}
         className="grid gap-4 sm:grid-cols-[6.5rem_1fr]"
       >
         <SelectField label="UF" error={errors.state?.message} {...register('state')}>
