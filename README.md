@@ -95,4 +95,4 @@ npm test
 
 Os testes não acessam a internet. O MSW responde no lugar do ViaCEP e da BrasilAPI, o que permite simular cada caso: sucesso, CEP inexistente, queda do ViaCEP com resposta da BrasilAPI, tempo esgotado, falha das duas fontes e falta de conexão. Também cobrem a máscara e a validação do CEP, a busca inversa, o histórico, os favoritos, a leitura do `localStorage` e o formulário de cadastro (preenchimento automático, foco, validação e salvamento).
 
-O lint roda com `npm run lint`. O GitHub Actions executa lint, build e testes a cada push.
+O lint roda com `npm run lint`. O GitHub Actions executa lint, build e testes a cada push na `main` e em cada pull request.
