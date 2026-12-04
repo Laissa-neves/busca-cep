@@ -56,6 +56,18 @@ describe('busca inversa', () => {
     expect(panel.getByLabelText('Logradouro')).toBeInvalid()
   })
 
+  it('recusa barra no nome, que o ViaCEP não aceita', async () => {
+    const { user } = renderApp()
+    const panel = await openTab(user)
+
+    await user.selectOptions(panel.getByLabelText('UF'), 'SP')
+    await user.type(panel.getByLabelText('Cidade'), 'São Paulo')
+    await user.type(panel.getByLabelText('Logradouro'), 'Rua 1/2')
+    await user.click(panel.getByRole('button', { name: 'Buscar endereços' }))
+
+    expect(panel.getByLabelText('Logradouro')).toHaveAccessibleDescription(/Não use barra/)
+  })
+
   it('avisa quando nenhum endereço é encontrado', async () => {
     server.use(http.get(VIACEP_SEARCH_URL, () => HttpResponse.json([])))
     const { user } = renderApp()
