@@ -2,13 +2,13 @@ import { useCallback } from 'react'
 import { maskCep } from '../lib/cep'
 import { STORAGE_KEYS } from '../lib/storage'
 import type { AddressFormValues } from '../schemas/addressForm'
-import { savedAddressesSchema, type SavedAddress } from '../schemas/storage'
+import { savedAddressSchema, type SavedAddress } from '../schemas/storage'
 import { useStoredList } from './useStoredList'
 
 export function useSavedAddresses() {
   const [addresses, setAddresses] = useStoredList<SavedAddress>(
     STORAGE_KEYS.addresses,
-    savedAddressesSchema,
+    savedAddressSchema,
   )
 
   const add = useCallback(

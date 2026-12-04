@@ -1,11 +1,11 @@
 import { useCallback } from 'react'
 import { STORAGE_KEYS } from '../lib/storage'
 import type { Address } from '../schemas/address'
-import { favoritesSchema } from '../schemas/storage'
+import { addressSchema } from '../schemas/address'
 import { useStoredList } from './useStoredList'
 
 export function useFavorites() {
-  const [favorites, setFavorites] = useStoredList<Address>(STORAGE_KEYS.favorites, favoritesSchema)
+  const [favorites, setFavorites] = useStoredList<Address>(STORAGE_KEYS.favorites, addressSchema)
 
   const isFavorite = useCallback(
     (cep: string) => favorites.some((favorite) => favorite.cep === cep),

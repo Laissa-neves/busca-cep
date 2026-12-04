@@ -22,6 +22,22 @@ export function readStorage<Schema extends z.ZodType>(
   }
 }
 
+// Lê uma lista e descarta só os itens que não passam no schema, sem perder os outros.
+export function readList<Item>(key: string, itemSchema: z.ZodType<Item>): Item[] {
+  try {
+    const raw = window.localStorage.getItem(key)
+    if (raw === null) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.flatMap((item) => {
+      const result = itemSchema.safeParse(item)
+      return result.success ? [result.data] : []
+    })
+  } catch {
+    return []
+  }
+}
+
 export function writeStorage(key: string, value: unknown): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(value))

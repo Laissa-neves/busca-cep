@@ -1,12 +1,12 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import type { z } from 'zod'
-import { readStorage, writeStorage } from '../lib/storage'
+import { readList, writeStorage } from '../lib/storage'
 
 export function useStoredList<Item>(
   key: string,
-  schema: z.ZodType<Item[]>,
+  itemSchema: z.ZodType<Item>,
 ): [Item[], Dispatch<SetStateAction<Item[]>>] {
-  const [items, setItems] = useState<Item[]>(() => readStorage(key, schema, []))
+  const [items, setItems] = useState<Item[]>(() => readList(key, itemSchema))
 
   useEffect(() => {
     writeStorage(key, items)
