@@ -52,6 +52,11 @@ describe('lookupCep', () => {
     expect(brasilApiCalls).toBe(0)
   })
 
+  it('usa a BrasilAPI quando o ViaCEP recusa por excesso de pedidos (429)', async () => {
+    server.use(http.get(VIACEP_CEP_URL, () => new HttpResponse(null, { status: 429 })))
+    await expect(lookupCep('01001000')).resolves.toEqual(fromBrasilApi)
+  })
+
   it('usa a BrasilAPI quando o ViaCEP responde 5xx', async () => {
     server.use(viaCepDown)
     await expect(lookupCep('01001000')).resolves.toEqual(fromBrasilApi)
